@@ -23,12 +23,18 @@ const sq=(x,y)=>FILES[x]+(10-y);
 function parse(s){return [FILES.indexOf(s[0]),10-Number(s.slice(1))]}
 function inside(x,y){return x>=0&&x<10&&y>=0&&y<10}
 function protectedByGuardian(b,x,y,color){for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;let xx=x+dx,yy=y+dy;if(inside(xx,yy)&&b[yy][xx]?.c===color&&b[yy][xx]?.t==='g')return true}return false}
-function pseudo(b,x,y,attacks=false){const p=b[y][x];if(!p)return[];let out=[],add=(xx,yy,captureOnly=false)=>{if(!inside(xx,yy))return false;let q=b[yy][xx];if(attacks){if(q&&q.c!==p.c)out.push([xx,yy]);return !q}if(q&&q.c===p.c)return false;if(q&&q.c!==p.c&&p.t==='c'&&protectedByGuardian(b,xx,yy,q.c))return false;if(!captureOnly||q)out.push([xx,yy]);return !q};
-const slide=(dirs,max=9)=>{for(const [dx,dy] of dirs)for(let n=1;n<=max;n++){let xx=x+dx*n,yy=y+dy*n;if(!inside(xx,yy))break;let q=b[yy][xx];if(attacks){if(q&&q.c!==p.c)out.push([xx,yy]);if(q)break;continue}if(q&&q.c===p.c)break;if(q&&p.t==='c'&&protectedByGuardian(b,xx,yy,q.c))break;out.push([xx,yy]);if(q)break}};
+function pseudo(b,x,y,attacks=false){const p=b[y][x];if(!p)return[];let out=[],add=(xx,yy,captureOnly=false)=>{if(!inside(xx,yy))return false;let q=b[yy][xx];if(attacks){if(q&&q.c!==p.c)out.push([xx,yy]);return !q}if(q&&q.c===p.c)return false;if(q&&q.t==='k'&&!attacks)return false;if(q&&q.c!==p.c&&p.t==='c'&&protectedByGuardian(b,xx,yy,q.c))return false;if(!captureOnly||q)out.push([xx,yy]);return !q};
+const slide=(dirs,max=9)=>{for(const [dx,dy] of dirs)for(let n=1;n<=max;n++){let xx=x+dx*n,yy=y+dy*n;if(!inside(xx,yy))break;let q=b[yy][xx];if(attacks){if(q&&q.c!==p.c)out.push([xx,yy]);if(q)break;continue}if(q&&q.c===p.c)break;if(q&&q.t==='k'&&!attacks)break;if(q&&p.t==='c'&&protectedByGuardian(b,xx,yy,q.c))break;out.push([xx,yy]);if(q)break}};
 if(p.t==='p'){let d=p.c==='w'?-1:1;if(attacks){for(let dx of [-1,1])if(inside(x+dx,y+d))out.push([x+dx,y+d])}else{if(inside(x,y+d)&&!b[y+d][x]){out.push([x,y+d]);if(!p.m&&inside(x,y+2*d)&&!b[y+2*d][x])out.push([x,y+2*d])}for(let dx of [-1,1])if(inside(x+dx,y+d)&&b[y+d][x+dx]&&b[y+d][x+dx].c!==p.c&&!protectedByGuardian(b,x+dx,y+d,p.c==='w'?'b':'w'))out.push([x+dx,y+d])}}
 else if(p.t==='n'){for(const [dx,dy] of [[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]])add(x+dx,y+dy)}
 else if(p.t==='k'||p.t==='g'){for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(dx||dy)add(x+dx,y+dy)}
-else if(p.t==='c'){slide([[1,0],[-1,0],[0,1],[0,-1]],attacks?3:1)}
+else if(p.t==='c'){
+ for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]])for(let n=1;n<=3;n++){
+  let xx=x+dx*n,yy=y+dy*n;if(!inside(xx,yy))break;let q=b[yy][xx];
+  if(q){if(q.c!==p.c&&q.t!=='k'&&!protectedByGuardian(b,xx,yy,q.c))out.push([xx,yy]);break}
+  if(!attacks&&n===1)out.push([xx,yy]);
+ }
+}
 else if(p.t==='m'){slide([[1,1],[1,-1],[-1,1],[-1,-1]],2)}
 else if(p.t==='b'){slide([[1,1],[1,-1],[-1,1],[-1,-1]])}
 else if(p.t==='r'){slide([[1,0],[-1,0],[0,1],[0,-1]])}
